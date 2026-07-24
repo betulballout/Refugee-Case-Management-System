@@ -11,10 +11,11 @@ class ServiceRequest:
         self.refugee = refugee
         self.service_type = service_type
         self.request_urgency = request_urgency
-        self.status = "Pending"
+        self.request_status = "Pending"
         self._creation_date = datetime.now()
         self._last_updated_time = None
-
+        self.assigned_staff = None
+        
     @property
     def creation_date(self):
         return self._creation_date
@@ -43,10 +44,10 @@ class ServiceRequest:
         return "Request updated successfully."
 
     def cancel_request(self):
-        if self.status != "Pending":
+        if self.request_status != "Pending":
             return "Only pending requests can be cancelled."
 
-        self.status = "Cancelled"
+        self.request_status = "Cancelled"
         self.update_last_updated_time()
         return "Request cancelled successfully."
 
@@ -65,7 +66,7 @@ class ServiceRequest:
             f"Refugee's name: {self.refugee.full_name}\n"
             f"Service Type: {self.service_type}\n"
             f"Request Urgency: {self.request_urgency}\n"
-            f"Status: {self.status}\n"
+            f"Status: {self.request_status}\n"
             f"Creation Date: {self.creation_date.strftime('%Y-%m-%d %H:%M:%S')}\n"
             f"Last Updated: {last_updated}"
         )
