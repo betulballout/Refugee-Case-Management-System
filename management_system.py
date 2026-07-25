@@ -1,4 +1,8 @@
 from datetime import date, datetime
+from refugee import Refugee
+from staff import Staff
+from service_request import ServiceRequest
+import json 
 
 class ManagementSystem :
 
@@ -189,3 +193,104 @@ class ManagementSystem :
             f"{len([req for req in requests if req.request_status == 'Cancelled'])}\n"
             )
         return report
+
+
+
+    def save_to_json(self, filename):
+        refugees_data = []
+        for refugee in self.refugees.values():
+            refugees_data.append(refugee.to_dict())
+            staffs_data = []
+
+        for staff in self.staffs.values():
+                staffs_data.append(staff.to_dict())
+                service_requests_data = []
+
+        for service_request in self.service_requests.values():
+                service_requests_data.append(service_request.to_dict())
+
+                data = {
+                     "refugees": refugees_data,
+                       "staffs": staffs_data,
+                       "service_requests": service_requests_data
+                       }
+                with open(filename, "w", encoding="utf-8") as file:
+                    json.dump(data, file, indent=4)
+
+    def load_from_json(self, filename):
+        with open(filename, "r", encoding="utf-8") as file:
+            data = json.load(file)
+            self.refugees.clear()
+            self.staffs.clear()
+            self.service_requests.clear()
+            for refugee_data in data["refugees"]:
+                dob = date.fromisoformat(refugee_data["date_of_birth"])
+                refugee = Refugee(
+                    refugee_data["person_id"],
+                    refugee_data["full_name"],
+                    dob,
+                    refugee_data["citizenship"],
+                    refugee_data["email_address"],
+                    refugee_data["phone_number"],
+                      )
+                refugee.vulnerabilities = refugee_data.get(
+                    "vulnerabilities",[]
+        )
+                self.refugees[refugee.person_id] = refugee
+                for staff_data in data["staffs"]:
+                    dob = date.fromisoformat(staff_data["date_of_birth"])
+
+        staff = Staff(
+            staff_data["person_id"],
+            staff_data["full_name"],
+            dob,
+            staff_data["citizenship"],
+            staff_data["email_address"],
+            staff_data["phone_number"],
+            staff_data["position"],
+            staff_data["branch"],
+        )
+
+        self.staffs[staff.person_id] = staff
+        highest_request_id = 0
+
+        for request_data in data["service_requests"]:
+            refugee_id = request_data["refugee_id"]
+            refugee = self.refugees[refugee_id]
+
+            service_request = ServiceRequest(
+                refugee,
+                request_data["service_type"],
+                request_data["request_urgency"],
+                )
+
+            service_request.request_id = request_data["request_id"]
+            service_request.request_status = request_data["request_status"]
+            service_request._creation_date = datetime.fromisoformat(
+                request_data["creation_date"]
+                )
+            last_updated_time = request_data.get("last_updated_time")
+            if last_updated_time is not None:
+                service_request._last_updated_time = datetime.fromisoformat(
+                    last_updated_time
+                    )
+            else:
+                service_request._last_updated_time = None
+                assigned_staff_id = request_data.get("assigned_staff_id")
+            if assigned_staff_id is not None:
+                service_request.assigned_staff = self.staffs[assigned_staff_id]
+            else:
+                service_request.assigned_staff = None
+
+        self.service_requests[
+            service_request.request_id
+        ] = service_request
+
+        highest_request_id = max(
+            highest_request_id,
+            service_request.request_id
+        )
+        ServiceRequest.next_request_id = highest_request_id + 1
+
+  
+           

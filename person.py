@@ -118,7 +118,6 @@ class Person(ABC):
     def update_last_visit(self):
         self._last_visit = datetime.now()
 
-
     def update_contact_info(self, email_address, phone_number):
             self.email_address = email_address
             self.phone_number = phone_number
@@ -127,3 +126,13 @@ class Person(ABC):
             self.full_name = full_name
             self.date_of_birth = date_of_birth
             self.citizenship = citizenship
+
+    def to_dict(self):
+        return {
+            "personal_id": self.personal_id,
+            "full_name": self.full_name,
+            "date_of_birth": self.date_of_birth.isoformat(),
+            "citizenship": self.citizenship,
+            "email_address": self.email_address,
+            "phone_number": self.phone_number,
+        }       

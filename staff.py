@@ -62,3 +62,9 @@ class Staff(Person):
         if branch is not None:
             self.branch = branch
         return "Work details updated successfully."
+
+    def to_dict(self):
+        data = super().to_dict()
+        data["position"] = self.position
+        data["branch"] = self.branch
+        return data

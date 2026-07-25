@@ -46,7 +46,6 @@ class Refugee(Person):
             f"Vulnerabilities: {vulnerabilities}"
             )  
     
-
     def add_vulnerability(self, vulnerability):
         if vulnerability not in self.vulnerabilities:
             self.vulnerabilities.append(vulnerability)
@@ -67,8 +66,12 @@ class Refugee(Person):
                 raise TypeError("Each vulnerability must be a string.")
         self.vulnerabilities = [v.strip() for v in vulnerabilities if v.strip()]
         return "Vulnerabilities updated successfully."
-            
-        
+
+
+    def to_dict(self):
+        data = super().to_dict()
+        data["vulnerabilities"] = self.vulnerabilities
+        return data     
 
     
         

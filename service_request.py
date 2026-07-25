@@ -15,7 +15,7 @@ class ServiceRequest:
         self._creation_date = datetime.now()
         self._last_updated_time = None
         self.assigned_staff = None
-        
+
     @property
     def creation_date(self):
         return self._creation_date
@@ -71,6 +71,25 @@ class ServiceRequest:
             f"Last Updated: {last_updated}"
         )
 
+    def to_dict(self):
+        return {
+            "request_id": self.request_id,
+            "person_id": self.person_id,
+            "service_type": self.service_type,
+            "request_urgency": self.request_urgency,
+            "request_status": self.request_status,
+            "creation_date": self.creation_date.isoformat(),
+            "last_updated_time":(
+                self._last_updated_time.isoformat()
+                if self._last_updated_time is not None
+                else None
+                ),
+            "assigned_staff":(
+                self.assigned_staff.person_id
+                if self.assigned_staff is not None
+                else None
+                ),
+                }
     
      
         
